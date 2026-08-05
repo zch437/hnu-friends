@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Flask 数据库与运行时文件
+instance/
+*.db
+*.sqlite3
+
+# 用户上传文件（头像等）
+uploads/
+
+# 密钥文件
+.env
+*.env
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log

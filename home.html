@@ -1,0 +1,3079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>海大交友平台</title>
+    <!-- 现在的本地引用 -->
+    <link rel="stylesheet" href="/static/font-awesome/css/all.min.css">
+    <style>
+        /* ============================================
+           统一设计系统 - CSS变量定义
+           ============================================ */
+        :root {
+            /* 主色调 - 海大蓝与蓝紫渐变融合 */
+            --primary-color: #005EA6;
+            --primary-dark: #004a8a;
+            --primary-light: #e6f2ff;
+            --secondary-color: #667eea;
+            --accent-color: #764ba2;
+
+            /* 渐变定义 */
+            --primary-gradient: linear-gradient(135deg, #005EA6 0%, #667eea 50%, #764ba2 100%);
+            --primary-gradient-light: linear-gradient(135deg, rgba(0, 94, 166, 0.1) 0%, rgba(102, 126, 234, 0.1) 50%, rgba(118, 75, 162, 0.1) 100%);
+
+            /* 背景色 */
+            --bg-color: #f8f9ff;
+            --bg-gradient: linear-gradient(180deg, #f8f9ff 0%, #f0f4ff 50%, #faf8ff 100%);
+
+            /* 毛玻璃效果 */
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-border-highlight: rgba(255, 255, 255, 0.8);
+
+            /* 中性色 */
+            --white: #FFFFFF;
+            --gray-bg: #F5F7FA;
+            --gray-border: #E1E5EB;
+            --gray-text: #718096;
+            --gray-light: #F8F9FA;
+
+            /* 文字色 */
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-light: #a0aec0;
+
+            /* 阴影系统 - 更新为蓝色调 */
+            --shadow-soft: 0 4px 20px rgba(0, 94, 166, 0.12);
+            --shadow-medium: 0 8px 32px rgba(0, 94, 166, 0.15);
+            --shadow-strong: 0 12px 40px rgba(0, 94, 166, 0.2);
+            --shadow-hover: 0 6px 20px rgba(0, 94, 166, 0.25);
+
+            /* 圆角 */
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 50%;
+
+            /* 过渡动画 */
+            --transition-fast: 0.15s ease;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-primary);
+        }
+
+        /* 页面容器 */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background: var(--bg-gradient);
+            overflow: hidden;
+        }
+
+        /* 顶部区域 */
+        .header {
+            padding: 50px 20px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(0, 94, 166, 0.08) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-bottom: 1px solid rgba(0, 94, 166, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 94, 166, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 15px;
+            letter-spacing: 3px;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            padding: 20px;
+            padding-bottom: 100px;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* 页面切换 */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 匹配页面 ===== */
+        .match-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 220px);
+            padding: 20px 0;
+        }
+
+        /* 匹配按钮 */
+        .match-button {
+            width: 200px;
+            height: 200px;
+            border-radius: var(--radius-full);
+            background: var(--primary-gradient);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            box-shadow: var(--shadow-strong), 0 0 60px rgba(0, 94, 166, 0.25);
+            transition: all var(--transition-bounce);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .match-button::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, rgba(0, 94, 166, 0.3) 0%, rgba(102, 126, 234, 0.3) 100%);
+            z-index: -1;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.6; }
+        }
+
+        .match-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 16px 50px rgba(0, 94, 166, 0.3), 0 0 80px rgba(0, 94, 166, 0.15);
+        }
+
+        .match-button:active {
+            transform: scale(0.95);
+        }
+
+        .match-button i {
+            font-size: 48px;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .match-button span {
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 匹配提示文字 */
+        .match-hint {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .match-hint i {
+            color: var(--primary-color);
+            margin: 0 5px;
+        }
+
+        /* 用户卡片（匹配结果） */
+        .user-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: var(--shadow-medium);
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        /* 匹配度徽章 */
+        .match-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-full);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 94, 166, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .match-badge .match-percent {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+        }
+
+        .match-badge .match-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 2px;
+        }
+
+        /* 共同兴趣区域 */
+        .common-interests-section {
+            background: var(--primary-gradient-light);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .common-interests-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .common-interests-title i {
+            color: var(--accent-color);
+        }
+
+        /* 交友按钮 - 与整体UI风格统一 */
+        .add-friend-btn {
+            width: 100%;
+            padding: 16px 30px;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: 0 4px 15px rgba(0, 94, 166, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .add-friend-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 94, 166, 0.4);
+        }
+
+        .add-friend-btn:active {
+            transform: translateY(0);
+        }
+
+        .add-friend-btn i {
+            font-size: 18px;
+        }
+
+        /* 加载状态 */
+        .match-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .match-loading i {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 匹配失败提示 */
+        .match-error {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .match-error i {
+            font-size: 48px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius-full);
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #e6f2ff 0%, #f0e6ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 94, 166, 0.2);
+            position: relative;
+        }
+
+        .user-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: var(--radius-full);
+            border: 3px solid transparent;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .user-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .user-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .user-info i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+
+        .user-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .user-tag {
+            padding: 6px 14px;
+            background: var(--primary-gradient-light);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .user-bio {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(0, 94, 166, 0.03);
+            border-radius: var(--radius);
+        }
+
+        .add-friend-btn {
+            width: 100%;
+            padding: 14px 30px;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: 0 4px 15px rgba(0, 94, 166, 0.3);
+        }
+
+        .add-friend-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 94, 166, 0.4);
+        }
+
+        .add-friend-btn:active {
+            transform: translateY(0);
+        }
+
+        .close-card-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 14px;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .close-card-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        /* ===== 好友列表页面 ===== */
+        .friends-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .friends-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .friends-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: var(--primary-gradient-light);
+            padding: 4px 12px;
+            border-radius: 15px;
+        }
+
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .friend-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-soft);
+            transition: all var(--transition);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .friend-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        /* 删除按钮样式 */
+        .friend-delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(229, 62, 62, 0.3);
+        }
+
+        .friend-card:hover .friend-delete-btn {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .friend-delete-btn:hover {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.4);
+        }
+
+        .friend-delete-btn:active {
+            transform: scale(0.95);
+        }
+
+        .friend-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, #e6f2ff 0%, #f0e6ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== 我的页面 ===== */
+        .profile-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-full);
+            margin: 0 auto 15px;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all var(--transition);
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: var(--radius-full);
+            border: 3px solid rgba(0, 94, 166, 0.3);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-full);
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-strong);
+        }
+
+        /* 头像悬浮遮罩层 */
+        .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: var(--radius-full);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition);
+            z-index: 2;
+        }
+
+        .profile-avatar:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .avatar-overlay i {
+            font-size: 24px;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .avatar-overlay span {
+            font-size: 12px;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* 隐藏的文件输入 */
+        #avatarInput {
+            display: none;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .profile-id {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .profile-tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-tag {
+            padding: 5px 12px;
+            background: var(--primary-gradient-light);
+            border-radius: 15px;
+            font-size: 12px;
+            color: var(--primary-color);
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 菜单列表 */
+        .menu-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 10px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .menu-item:hover {
+            background: rgba(0, 94, 166, 0.05);
+        }
+
+        /* 提示卡片 */
+        .notice-card {
+            background: linear-gradient(135deg, #fff8e7 0%, #ffefd5 100%);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);
+        }
+
+        .notice-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .notice-content {
+            flex: 1;
+        }
+
+        .notice-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 4px;
+        }
+
+        .notice-text {
+            font-size: 13px;
+            color: #b45309;
+            line-height: 1.5;
+        }
+
+        /* 编辑页面表单 */
+        .form-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0, 94, 166, 0.1);
+            border-radius: var(--radius);
+            font-size: 15px;
+            color: var(--text-primary);
+            background: rgba(0, 94, 166, 0.02);
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 94, 166, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0, 94, 166, 0.1);
+            border-radius: var(--radius);
+            font-size: 15px;
+            color: var(--text-primary);
+            background: rgba(0, 94, 166, 0.02);
+            transition: all var(--transition);
+            font-family: inherit;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23005EA6' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 94, 166, 0.1);
+        }
+
+        /* 单选卡片组 */
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group.two-col .radio-card {
+            flex: 1;
+            min-width: calc(50% - 6px);
+        }
+
+        .radio-card {
+            flex: 1;
+            padding: 14px 12px;
+            border: 2px solid rgba(0, 94, 166, 0.1);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: rgba(0, 94, 166, 0.02);
+        }
+
+        .radio-card:hover {
+            border-color: rgba(0, 94, 166, 0.3);
+            background: rgba(0, 94, 166, 0.05);
+        }
+
+        .radio-card.active {
+            border-color: var(--primary-color);
+            background: rgba(0, 94, 166, 0.08);
+        }
+
+        .radio-card i {
+            font-size: 20px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .radio-card.active i {
+            color: var(--primary-color);
+        }
+
+        .radio-card span {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .radio-card.active span {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .radio-card input[type="radio"] {
+            display: none;
+        }
+
+        /* 底部按钮 */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 94, 166, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 94, 166, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 2px solid rgba(0, 94, 166, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 94, 166, 0.05);
+            border-color: rgba(0, 94, 166, 0.3);
+        }
+
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .menu-icon.purple { background: rgba(0, 94, 166, 0.1); color: var(--primary-color); }
+        .menu-icon.pink { background: rgba(102, 126, 234, 0.1); color: var(--secondary-color); }
+        .menu-icon.blue { background: rgba(66, 153, 225, 0.1); color: #4299e1; }
+        .menu-icon.green { background: rgba(72, 187, 120, 0.1); color: #48bb78; }
+        .menu-icon.orange { background: rgba(237, 137, 54, 0.1); color: #ed8936; }
+
+        .menu-text {
+            flex: 1;
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .menu-arrow {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* ===== 底部导航栏 ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-top: 1px solid var(--glass-border);
+            padding: 10px 20px 25px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition-bounce);
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            color: var(--text-light);
+            transition: all var(--transition);
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: all var(--transition);
+        }
+
+        .nav-item.active i {
+            font-size: 26px;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active span {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            width: 20px;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .nav-item:active {
+            transform: scale(0.9);
+        }
+
+        /* 选中状态背景 */
+        .nav-item.active {
+            background: rgba(0, 94, 166, 0.08);
+            border-radius: var(--radius-lg);
+        }
+
+        /* ===== 兴趣标签页面 ===== */
+        .interests-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .interests-category-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .interests-category-title i {
+            color: var(--primary-color);
+            font-size: 14px;
+        }
+
+        .interests-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .interest-tag {
+            padding: 8px 16px;
+            background: rgba(0, 94, 166, 0.06);
+            border: 2px solid rgba(0, 94, 166, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+            user-select: none;
+        }
+
+        .interest-tag:hover {
+            background: rgba(0, 94, 166, 0.1);
+            border-color: rgba(0, 94, 166, 0.2);
+        }
+
+        .interest-tag.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 94, 166, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* 隐藏状态 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+            }
+
+            .bottom-nav {
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .match-button {
+                width: 220px;
+                height: 220px;
+            }
+
+            .match-button i {
+                font-size: 56px;
+            }
+        }
+
+        /* 消息小红点样式（新增） */
+        .notification-badge {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            margin-right: 8px;
+            animation: pulse-badge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .input-with-icon {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            color: var(--gray-text);
+            pointer-events: none;
+        }
+
+        .input-with-icon input {
+            padding-left: 48px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部区域 -->
+        <header class="header">
+            <h1 class="header-title">海大交友平台</h1>
+            <p class="header-subtitle">HAINAN UNIVERSITY</p>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 匹配页面 -->
+            <div class="page active" id="match-page">
+                <div class="match-container">
+
+                    <!-- 👇 基于你原版美化 → 能点击、不变色、样式统一好看 -->
+                    <div class="form-group" style="margin-bottom: 28px;">
+                        <label class="form-label" style="display:block; text-align:center; margin-bottom:12px; font-size:15px; font-weight:600;">匹配性别</label>
+                        <div class="radio-group" style="display:flex; justify-content:center; gap:12px;">
+                            <label class="radio-card active" onclick="selectRadio(this)" style="width:90px; height:80px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                <input type="radio" name="match_gender" value="male" checked>
+                                <i class="fas fa-mars" style="font-size:18px; margin-bottom:5px;"></i>
+                                <span>男生</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)" style="width:90px; height:80px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                <input type="radio" name="match_gender" value="female">
+                                <i class="fas fa-venus" style="font-size:18px; margin-bottom:5px;"></i>
+                                <span>女生</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)" style="width:90px; height:80px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                <input type="radio" name="match_gender" value="all">
+                                <i class="fas fa-users" style="font-size:18px; margin-bottom:5px;"></i>
+                                <span>全部</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 匹配按钮 -->
+                    <button class="match-button" id="matchBtn" onclick="startMatching()">
+                        <i class="fas fa-plus"></i>
+                        <span>开始匹配</span>
+                    </button>
+
+                    <!-- 匹配提示 -->
+                    <div class="match-hint" id="matchHint">
+                        <p style="font-size:14px; color:#666;">点击按钮，发现志同道合的朋友</p>
+                        <p style="margin-top: 6px; font-size:12px; color:#999;">已有 <span id="userCount" style="color:#4A90E2; font-weight:600;">--</span> 位同学加入</p>
+                    </div>
+
+                    <!-- 匹配结果卡片（默认隐藏） -->
+                    <div class="user-card hidden" id="userCard">
+                        <div class="match-badge" id="matchBadge">
+                            <span class="match-percent"></span>
+                            <span class="match-label">匹配度</span>
+                        </div>
+
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+
+                        <h3 class="user-name" id="matchUserName" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        </h3>
+
+                        <div class="user-info" id="matchUserInfo">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+
+                        <div class="common-interests-section" id="commonInterestsSection">
+                            <div class="common-interests-title">
+                                <i class="fas fa-heart"></i> 共同兴趣
+                            </div>
+                            <div class="user-tags" id="commonInterestsTags">
+                                <span class="user-tag"></span>
+                                <span class="user-tag"></span>
+                            </div>
+                        </div>
+
+                        <button class="add-friend-btn" id="addFriendBtn" onclick="sendFriendRequest()">
+                            <i class="fas fa-handshake"></i> 交友
+                        </button>
+                        <button class="close-card-btn" onclick="continueMatching()">
+                            继续匹配
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- 好友列表页面 -->
+            <div class="page" id="friends-page">
+                <div class="friends-header">
+                    <h2 class="friends-title">我的好友</h2>
+                    <span class="friends-count"></span>
+                </div>
+
+                <div class="friends-list">
+                </div>
+            </div>
+
+            <!-- 我的页面 -->
+            <div class="page" id="profile-page">
+                <div class="profile-header">
+                    <div class="profile-avatar" onclick="selectAvatar()">
+                        <i class="fas fa-user" id="defaultAvatarIcon"></i>
+                        <img id="avatarImg" src="" alt="头像" style="display: none;">
+                        <div class="avatar-overlay">
+                            <i class="fas fa-camera"></i>
+                            <span>更换头像</span>
+                        </div>
+                    </div>
+                    <input type="file" id="avatarInput" accept=".jpg,.jpeg,.png,.webp" onchange="uploadAvatar(this)">
+                    <h2 class="profile-name">海南大学学子</h2>
+                    <p class="profile-id">ID: HNU2024001</p>
+                    <div class="profile-tags">
+                        <span class="profile-tag">本科生</span>
+                        <span class="profile-tag">海甸校区</span>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">好友</div>
+                    </div>
+                </div>
+
+                <!-- 消息通知菜单项（新增） -->
+                <div class="menu-section">
+                    <div class="menu-item" onclick="window.location.href='/notifications'">
+                        <div class="menu-icon orange">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <span class="menu-text">消息通知</span>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                </div>
+
+                <!-- 菜单列表 -->
+                <div class="menu-section">
+                    <div class="menu-item" onclick="switchPage('edit-profile')">
+                        <div class="menu-icon purple">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <span class="menu-text">个人资料</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                    <div class="menu-item" onclick="switchPage('edit-interests')">
+                        <div class="menu-icon pink">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <span class="menu-text">我的兴趣</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                </div>
+                <!-- ========================================== -->
+                <!-- 退出登录（红色样式，统一样式） -->
+                <div class="menu-section">
+                    <div class="menu-item" onclick="userLogout()">
+                        <div class="menu-icon" style="background-color: #f53f3f;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <span class="menu-text" style="color: #f53f3f; font-weight: 500;">退出登录</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 个人资料编辑页面 -->
+            <div class="page" id="edit-profile-page">
+                <!-- 提示卡片 -->
+                <div class="notice-card">
+                    <div class="notice-icon">
+                        <i class="fas fa-exclamation"></i>
+                    </div>
+                    <div class="notice-content">
+                        <div class="notice-title">温馨提示</div>
+                        <div class="notice-text">个人资料每月仅可修改 3 次，次数用完后需等待下月自动重置</div>
+                    </div>
+                </div>
+
+                <!-- 表单卡片 -->
+                <div class="form-section">
+                    <!-- 学号 -->
+                    <div class="form-group">
+                        <label class="form-label">学号</label>
+                        <input type="text" class="form-input" placeholder="请输入11位数字学号" maxlength="11">
+                    </div>
+
+                    <!-- 密码 -->
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" class="form-input" placeholder="请输入6-20位字母数字组合">
+                    </div>
+
+                    <!-- 姓名 -->
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-input" placeholder="请输入真实姓名">
+                    </div>
+
+                    <!-- 性别 -->
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <div class="radio-group two-col">
+                            <label class="radio-card active" onclick="selectRadio(this)">
+                                <input type="radio" name="gender" value="male" checked>
+                                <i class="fas fa-mars"></i>
+                                <span>男</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)">
+                                <input type="radio" name="gender" value="female">
+                                <i class="fas fa-venus"></i>
+                                <span>女</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!--新添加的一个个人信息编辑页面的联系方式的编辑-->
+                    <!--需要完善的问题：
+                    1.需要完善自动填充的功能，数据流向  数据库-> app.py -> html
+
+                    -->
+                    <div class="form-group">
+                            <label class="form-label">联系方式（至少填写一项）</label>
+                            <div class="contact-inputs">
+                                <div class="input-with-icon">
+                                    <input type="text"
+                                           id="register-wechat"
+                                           class="form-input"
+                                           placeholder="微信号（选填）"
+                                           maxlength="50">
+                                    <i class="fab fa-weixin"></i>
+                                </div>
+                                <div class="input-with-icon">
+                                    <input type="text"
+                                           id="register-qq"
+                                           class="form-input"
+                                           placeholder="QQ号（选填）"
+                                           maxlength="15">
+                                    <i class="fab fa-qq"></i>
+                                </div>
+                                <div class="input-with-icon">
+                                    <input type="tel"
+                                           id="register-phone"
+                                           class="form-input"
+                                           placeholder="电话号码（选填）"
+                                           maxlength="11"
+                                           pattern="\d{11}">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                    <!-- 学院 -->
+                    <div class="form-group">
+                        <label class="form-label">学院</label>
+                        <select class="form-select">
+                            <option value="" disabled selected>请选择所在学院</option>
+                            <option value="1">马克思主义学院</option>
+                            <option value="2">数学与统计学院</option>
+                            <option value="3">物理与光电工程学院</option>
+                            <option value="4">化学化工学院</option>
+                            <option value="5">海洋科学学院</option>
+                            <option value="6">生命健康学院</option>
+                            <option value="7">生态学院</option>
+                            <option value="8">机电工程学院</option>
+                            <option value="9">材料科学与工程学院</option>
+                            <option value="10">电子科学与技术学院</option>
+                            <option value="11">信息与通信工程学院</option>
+                            <option value="12">计算机科学与技术学院</option>
+                            <option value="13">网络空间安全学院（密码学院）</option>
+                            <option value="14">土木建筑工程学院</option>
+                            <option value="15">海洋技术与装备学院</option>
+                            <option value="16">环境科学与工程学院</option>
+                            <option value="17">生物医学工程学院</option>
+                            <option value="18">食品科学与工程学院</option>
+                            <option value="19">热带农林学院（农业农村学院、乡村振兴学院）</option>
+                            <option value="20">南繁学院（三亚南繁研究院）</option>
+                            <option value="21">海洋生物与水产学院</option>
+                            <option value="22">国际商学院</option>
+                            <option value="23">国际旅游与公共管理学院</option>
+                            <option value="24">法学院</option>
+                            <option value="25">纪检监察学院</option>
+                            <option value="26">人文学院</option>
+                            <option value="27">外国语学院</option>
+                            <option value="28">国际传播与艺术学院（国际数字影视学院）</option>
+                            <option value="29">体育学院</option>
+                            <option value="30">药学院</option>
+                            <option value="31">海南大学亚利桑那州立大学国际学院</option>
+                        </select>
+                    </div>
+
+                    <!-- 年级 -->
+                    <div class="form-group">
+                        <label class="form-label">年级</label>
+                        <select class="form-select">
+                            <option value="" disabled selected>请选择年级</option>
+                            <option value="2027">2027级</option>
+                            <option value="2026">2026级</option>
+                            <option value="2025">2025级</option>
+                            <option value="2024">2024级</option>
+                            <option value="2023">2023级</option>
+                            <option value="2022">2022级</option>
+                            <option value="2021">2021级</option>
+                            <option value="2020">2020级</option>
+                            <option value="2019">2019级</option>
+                            <option value="2018">2018级</option>
+                            <option value="2017">2017级</option>
+                        </select>
+                    </div>
+
+                    <!-- 校区 -->
+                    <div class="form-group">
+                        <label class="form-label">校区</label>
+                        <div class="radio-group">
+                            <label class="radio-card active" onclick="selectRadio(this)">
+                                <input type="radio" name="campus" value="haidian" checked>
+                                <i class="fas fa-university"></i>
+                                <span>海甸校区</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)">
+                                <input type="radio" name="campus" value="guanlanhu">
+                                <i class="fas fa-building"></i>
+                                <span>观澜湖校区</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)">
+                                <input type="radio" name="campus" value="danzhou">
+                                <i class="fas fa-tree"></i>
+                                <span>儋州校区</span>
+                            </label>
+                            <label class="radio-card" onclick="selectRadio(this)">
+                                <input type="radio" name="campus" value="yazhou">
+                                <i class="fas fa-water"></i>
+                                <span>崖州校区</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部按钮 -->
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="switchPage('profile')">取消</button>
+                    <button class="btn btn-primary" onclick="console.log('保存按钮点击 - 仅UI展示')">保存</button>
+                </div>
+            </div>
+
+            <!-- 我的兴趣编辑页面 -->
+            <div class="page" id="edit-interests-page">
+                <!-- 提示卡片 -->
+                <div class="notice-card">
+                    <div class="notice-icon">
+                        <i class="fas fa-exclamation"></i>
+                    </div>
+                    <div class="notice-content">
+                        <div class="notice-title">温馨提示</div>
+                        <div class="notice-text">兴趣标签最多可选择15个，且每月仅可修改3次</div>
+                    </div>
+                </div>
+
+                <!-- 游戏类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-gamepad"></i> 游戏类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">王者荣耀</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">三角洲行动</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">英雄联盟 / LOL</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">金铲铲之战</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">DOTA2</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">PUBG</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">无畏契约</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">守望先锋</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">CS2 / CSGO</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">和平精英</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">乙游</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">原神</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">崩坏：星穹铁道</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">蛋仔派对</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">永劫无间</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">三国杀</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">主机游戏</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">单机游戏</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">手游党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">端游党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">轻度娱乐玩家</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">电竞爱好者</span>
+                    </div>
+                </div>
+
+                <!-- 运动健身类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-running"></i> 运动健身类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">篮球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">足球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">排球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">羽毛球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">乒乓球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">网球</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">跑步 / 夜跑</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">健身 / 撸铁</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">游泳</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">瑜伽</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">普拉提</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">街舞 / 舞蹈</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">骑行</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">滑板</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">攀岩</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">飞盘</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">徒步</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">爬山</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">跳绳</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">台球</span>
+                    </div>
+                </div>
+
+                <!-- 学习 / 学业目标类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-graduation-cap"></i> 学习 / 学业目标类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">考研</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">考公</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">雅思 / 托福</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">四六级</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">计算机二级</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">考证党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">绩点卷王</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">自习搭子</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">图书馆常驻</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">学术科研</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">竞赛党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">留学准备</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">实习求职</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">技能提升</span>
+                    </div>
+                </div>
+
+                <!-- 生活习惯类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-home"></i> 生活习惯类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">早睡早起</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">熬夜冠军</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">干饭人</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">奶茶控</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">咖啡续命</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">爱吃辣</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">爱吃甜</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">素食</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">养生党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">极简生活</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">宅家不出门</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">探店狂魔</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">收纳整理</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">宠物爱好者</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">摄影记录</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">手账 / 笔记</span>
+                    </div>
+                </div>
+
+                <!-- 娱乐爱好类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-music"></i> 娱乐爱好类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">KTV 唱 K</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">酒吧清吧</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">Livehouse</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">音乐节</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">电影爱好者</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">追剧达人</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">综艺党</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">动漫二次元</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">桌游 / 狼人杀</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">密室逃脱</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">逛街购物</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">Citywalk</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">看展</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">拍照打卡</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">旅行出游</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">露营</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">野餐</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">钓鱼</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">手工 DIY</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">画画 / 书法</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">乐器</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">听歌</span>
+                    </div>
+                </div>
+
+                <!-- 性格 / 社交偏好类 -->
+                <div class="interests-section">
+                    <div class="interests-category-title">
+                        <i class="fas fa-user-friends"></i> 性格 / 社交偏好类
+                    </div>
+                    <div class="interests-tags">
+                        <span class="interest-tag" onclick="toggleInterest(this)">社牛</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">社恐</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">慢热</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">外向</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">内向</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">理性</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">感性</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">独立</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">粘人</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">幽默搞笑</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">温柔治愈</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">直球选手</span>
+                        <span class="interest-tag" onclick="toggleInterest(this)">细节控</span>
+                    </div>
+                </div>
+
+                <!-- 底部按钮 -->
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="switchPage('profile')">取消</button>
+                    <button class="btn btn-primary" onclick="saveHobbies()">保存</button>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- 底部导航栏 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchPage('match')">
+                <i class="fas fa-compass"></i>
+                <span>匹配</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('friends')">
+                <i class="fas fa-users"></i>
+                <span>好友</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('profile')">
+                <i class="fas fa-user"></i>
+                <span>我的</span>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // ============================================
+        // API基础配置
+        // ============================================
+        const API_BASE = 'http://127.0.0.1:5000/api';
+
+        // 全局状态
+        let currentUser = null;
+        let userProfile = null;
+        let userHobbies = [];
+
+        // ============================================
+        // 页面切换功能
+        // ============================================
+        function switchPage(pageName) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 显示目标页面
+            document.getElementById(pageName + '-page').classList.add('active');
+
+            // 更新导航栏状态
+            document.querySelectorAll('.nav-item').forEach((item, index) => {
+                item.classList.remove('active');
+                if ((pageName === 'match' && index === 0) ||
+                    (pageName === 'friends' && index === 1) ||
+                    (pageName === 'profile' && index === 2)) {
+                    item.classList.add('active');
+                }
+            });
+
+            // 页面特定初始化
+            if (pageName === 'profile') {
+                loadProfile();
+                loadUnreadCount();  // 刷新未读数量（新增）
+            } else if (pageName === 'friends') {
+                loadFriendsList();  // 加载好友列表（新增）
+            } else if (pageName === 'edit-profile') {
+                loadProfileForEdit();
+            } else if (pageName === 'edit-interests') {
+                loadHobbies();
+            }
+        }
+
+        // ============================================
+        // 匹配页面功能
+        // ============================================
+        let currentMatchUser = null;
+
+        async function startMatching() {
+            const btn = document.getElementById('matchBtn');
+            const hint = document.getElementById('matchHint');
+            const card = document.getElementById('userCard');
+
+            // 按钮点击动画
+            btn.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                btn.style.transform = '';
+            }, 150);
+
+            // 显示加载状态
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>匹配中...</span>';
+
+            try {
+                // 调用后端匹配接口，传递当前用户ID
+                const response = await fetch(`${API_BASE}/match`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        user_id: sessionStorage.getItem('student_id') || '',
+                        match_gender: document.querySelector('input[name="match_gender"]:checked').value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.code === 200 && result.data) {
+                    // 匹配成功
+                    currentMatchUser = result.data.user;
+                    displayMatchResult(result.data);
+
+                    setTimeout(() => {
+                        btn.classList.add('hidden');
+                        hint.classList.add('hidden');
+                        card.classList.remove('hidden');
+                    }, 200);
+                } else {
+                    // 匹配失败
+                    alert(result.msg || '暂时没有找到合适的匹配，请稍后再试');
+                }
+            } catch (error) {
+                console.error('匹配请求失败:', error);
+                alert('匹配失败，请检查网络连接');
+            } finally {
+                // 恢复按钮状态
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plus"></i><span>开始匹配</span>';
+            }
+        }
+        function displayMatchResult(data) {
+            const user = data.user;
+            const match = data.match;
+
+            // 更新匹配度徽章
+            const matchBadge = document.getElementById('matchBadge');
+            matchBadge.querySelector('.match-percent').textContent = match.percent + '%';
+
+            // ====================== 在这里加性别图标 ======================
+            let genderIcon = '';
+            if (user.gender === '男') {
+                genderIcon = `<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:#E6F0FF; border-radius:12px; color:#007AFF; font-size:14px; margin-right:6px;">♂</span>`;
+            } else if (user.gender === '女') {
+                genderIcon = `<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:#FFF0F5; border-radius:12px; color:#FF2D55; font-size:14px; margin-right:6px;">♀</span>`;
+            }
+
+            // 更新名字 + 性别图标
+            document.getElementById('matchUserName').innerHTML = genderIcon + user.display_name;
+            // ==============================================================
+
+            // 更新年级信息（年级+校区）
+            document.getElementById('matchUserInfo').innerHTML = `
+                <i class="fas fa-graduation-cap"></i> ${user.grade}
+            `;
+
+            // 更新头像显示
+            const userCard = document.getElementById('userCard');
+            const avatarContainer = userCard.querySelector('.user-avatar');
+            if (user.has_avatar && user.user_id) {
+                avatarContainer.innerHTML = `<img src="/get_avatar/${user.user_id}" alt="${user.display_name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fas fa-user\\'></i>';">`;
+            } else {
+                avatarContainer.innerHTML = '<i class="fas fa-user"></i>';
+            }
+
+            // 更新共同兴趣
+            const interestsSection = document.getElementById('commonInterestsSection');
+            const interestsTags = document.getElementById('commonInterestsTags');
+
+            if (match.common_hobbies && match.common_hobbies.length > 0) {
+                interestsSection.style.display = 'block';
+                interestsTags.innerHTML = match.common_hobbies.map(hobby =>
+                    `<span class="user-tag">${hobby}</span>`
+                ).join('');
+            } else {
+                interestsSection.style.display = 'none';
+            }
+
+            // 存储当前匹配用户信息到按钮
+            document.getElementById('addFriendBtn').dataset.userId = user.student_id;
+        }
+        function continueMatching() {
+            // 隐藏当前卡片，显示匹配按钮，继续匹配
+            document.getElementById('userCard').classList.add('hidden');
+            document.getElementById('matchBtn').classList.remove('hidden');
+            document.getElementById('matchHint').classList.remove('hidden');
+            currentMatchUser = null;
+
+            // 自动开始下一次匹配
+            setTimeout(() => {
+                startMatching();
+            }, 300);
+        }
+
+        function hideMatchResult() {
+            document.getElementById('userCard').classList.add('hidden');
+            document.getElementById('matchBtn').classList.remove('hidden');
+            document.getElementById('matchHint').classList.remove('hidden');
+            currentMatchUser = null;
+        }
+
+        // 发送好友请求（已修改为真正发送）
+        async function sendFriendRequest() {
+            if (!currentMatchUser) {
+                alert('匹配信息已过期，请重新匹配');
+                return;
+            }
+
+            const btn = document.getElementById('addFriendBtn');
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 发送中...';
+
+            try {
+                const response = await fetch(`${API_BASE}/friend_request/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        to_student_id: currentMatchUser.student_id
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> 已发送';
+                    setTimeout(() => {
+                        alert(`已向 ${currentMatchUser.display_name} 发送交友申请！`);
+                        btn.innerHTML = '<i class="fas fa-check"></i> 已申请';
+                    }, 200);
+                } else if (result.code === 409) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> 已发送';
+                    alert(result.msg);
+                } else {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    alert(result.msg || '发送失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('发送好友请求失败:', error);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                alert('发送失败，请检查网络连接');
+            }
+        }
+
+        // ============================================
+        // 单选卡片选择
+        // ============================================
+        function selectRadio(card) {
+            const group = card.parentElement;
+            group.querySelectorAll('.radio-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            card.querySelector('input[type="radio"]').checked = true;
+        }
+
+        // ============================================
+        // 兴趣标签切换
+        // ============================================
+        function toggleInterest(tag) {
+            tag.classList.toggle('active');
+            updateHobbyCount();
+        }
+        function updateHobbyCount() {
+            const activeTags = document.querySelectorAll('#edit-interests-page .interest-tag.active');
+            if (activeTags.length > 15) {
+                alert('最多只能选择15个兴趣标签');
+                event.target.classList.remove('active');
+            }
+        }
+        // ============================================
+        // API调用函数
+        // ============================================
+
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/check_login`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200 && result.data.is_logged_in) {
+                    currentUser = result.data;
+                    // 存储 student_id 到 sessionStorage
+                    if (result.data.student_id) {
+                        sessionStorage.setItem('student_id', result.data.student_id);
+                    }
+                    return true;
+                } else {
+                    // 未登录，跳转到登录页
+                    window.location.href = '/login';
+                    return false;
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                return false;
+            }
+        }
+
+        // 获取用户资料
+        async function getProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/get_profile`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    userProfile = result.data;
+                    // 存储 student_id 到 sessionStorage
+                    if (result.data.student_id) {
+                        sessionStorage.setItem('student_id', result.data.student_id);
+                    }
+                    return result.data;
+                } else {
+                    console.error('获取资料失败:', result.msg);
+                    return null;
+                }
+            } catch (error) {
+                console.error('获取资料失败:', error);
+                return null;
+            }
+        }
+
+        // 更新用户资料
+        async function updateProfile(profileData) {
+            try {
+                const response = await fetch(`${API_BASE}/update_profile`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(profileData)
+                });
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('更新资料失败:', error);
+                return { code: 500, msg: '网络错误' };
+            }
+        }
+
+        // 获取用户爱好
+        async function getHobbies() {
+            try {
+                const response = await fetch(`${API_BASE}/get_hobbies`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    userHobbies = result.data.hobbies || [];
+                    return result.data;
+                } else {
+                    console.error('获取爱好失败:', result.msg);
+                    return null;
+                }
+            } catch (error) {
+                console.error('获取爱好失败:', error);
+                return null;
+            }
+        }
+
+        // 更新用户爱好
+        async function updateHobbies(hobbies) {
+            try {
+                const response = await fetch(`${API_BASE}/update_hobbies`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ hobbies: hobbies })
+                });
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('更新爱好失败:', error);
+                return { code: 500, msg: '网络错误' };
+            }
+        }
+
+        // 登出
+        async function logout() {
+            try {
+                const response = await fetch(`${API_BASE}/logout`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('登出失败:', error);
+            }
+        }
+
+        // ============================================
+        // 页面数据加载与保存
+        // ============================================
+
+        // 加载个人资料页面
+        async function loadProfile() {
+            const profile = await getProfile();
+            if (profile) {
+                // 保存当前用户ID
+                currentUserId = profile.id;
+
+                // 更新显示
+                document.querySelector('.profile-name').textContent = profile.username || '海南大学学子';
+                document.querySelector('.profile-id').textContent = `ID: ${profile.student_id || 'HNU000000'}`;
+
+                // 更新头像（使用新的 BLOB 方式）
+                updateAvatarDisplay(profile.has_avatar, profile.id);
+
+                // 更新标签
+                const tagsContainer = document.querySelector('.profile-tags');
+                tagsContainer.innerHTML = '';
+
+                if (profile.grade) {
+                    tagsContainer.innerHTML += `<span class="profile-tag">${profile.grade}级</span>`;
+                }
+                if (profile.college) {
+                    const collegeShort = profile.college.split('（')[0];
+                    tagsContainer.innerHTML += `<span class="profile-tag">${collegeShort}</span>`;
+                }
+            }
+        }
+
+        // 加载编辑页面的资料
+        async function loadProfileForEdit() {
+            const profile = await getProfile();
+            if (profile) {
+                // 填充表单
+                const inputs = document.querySelectorAll('#edit-profile-page .form-input');
+                inputs.forEach(input => {
+                    const label = input.previousElementSibling?.textContent;
+                    if (label === '学号') input.value = profile.student_id || '';
+                    if (label === '密码') input.value = '';
+                    if (label === '姓名') input.value = profile.username || '';
+                });
+
+                // 设置性别
+                if (profile.gender) {
+                    const genderCards = document.querySelectorAll('input[name="gender"]');
+                    genderCards.forEach(radio => {
+                        if (radio.value === profile.gender ||
+                            (profile.gender === '男' && radio.value === 'male') ||
+                            (profile.gender === '女' && radio.value === 'female')) {
+                            radio.checked = true;
+                            radio.parentElement.classList.add('active');
+                        }
+                    });
+                }
+
+                // 设置学院
+                const collegeSelect = document.querySelector('#edit-profile-page .form-select');
+                if (collegeSelect && profile.college) {
+                    const options = collegeSelect.querySelectorAll('option');
+                    options.forEach(option => {
+                        if (option.text === profile.college) {
+                            option.selected = true;
+                        }
+                    });
+                }
+
+                // 设置年级
+                const gradeSelect = document.querySelectorAll('#edit-profile-page .form-select')[1];
+                if (gradeSelect && profile.grade) {
+                    const options = gradeSelect.querySelectorAll('option');
+                    options.forEach(option => {
+                        if (option.value === profile.grade) {
+                            option.selected = true;
+                        }
+                    });
+                }
+
+                // ===================== 联系方式读取 =====================
+                document.getElementById('register-wechat').value = profile.wechat || '';
+                document.getElementById('register-qq').value = profile.qq || '';
+                document.getElementById('register-phone').value = profile.phone || '';
+            }
+        }
+
+        // 保存个人资料
+        async function saveProfile() {
+            const profileData = {};
+
+            // 收集表单数据
+            const inputs = document.querySelectorAll('#edit-profile-page .form-input');
+            inputs.forEach(input => {
+                const label = input.previousElementSibling?.textContent;
+                if (label === '姓名' && input.value) profileData.username = input.value;
+                if (label === '学号' && input.value) profileData.student_id = input.value;
+            });
+
+            // 收集性别
+            const genderRadio = document.querySelector('input[name="gender"]:checked');
+            if (genderRadio) {
+                profileData.gender = genderRadio.value === 'male' ? '男' : '女';
+            }
+
+            // 收集学院
+            const collegeSelect = document.querySelector('#edit-profile-page .form-select');
+            if (collegeSelect && collegeSelect.value) {
+                profileData.college = collegeSelect.options[collegeSelect.selectedIndex].text;
+            }
+
+            // 收集年级
+            const gradeSelect = document.querySelectorAll('#edit-profile-page .form-select')[1];
+            if (gradeSelect && gradeSelect.value) {
+                profileData.grade = gradeSelect.value;
+            }
+            // ===================== 只加这三行 =====================
+            const wechat = document.getElementById('register-wechat').value.trim();
+            const qq = document.getElementById('register-qq').value.trim();
+            const phone = document.getElementById('register-phone').value.trim();
+            
+            profileData.wechat = wechat;
+            profileData.qq = qq;
+            profileData.phone = phone;
+            // ======================================================
+            const result = await updateProfile(profileData);
+
+            if (result.code === 200) {
+                alert('资料保存成功！');
+                switchPage('profile');
+            } else {
+                alert('保存失败: ' + result.msg);
+            }
+        }
+
+        // 加载爱好
+        async function loadHobbies() {
+            const hobbyData = await getHobbies();
+            if (hobbyData && hobbyData.hobbies) {
+                // 重置所有标签
+                document.querySelectorAll('#edit-interests-page .interest-tag').forEach(tag => {
+                    tag.classList.remove('active');
+                });
+
+                // 设置已选中的标签
+                hobbyData.hobbies.forEach(hobby => {
+                    document.querySelectorAll('#edit-interests-page .interest-tag').forEach(tag => {
+                        if (tag.textContent.trim() === hobby) {
+                            tag.classList.add('active');
+                        }
+                    });
+                });
+            }
+        }
+
+        // 保存爱好
+        async function saveHobbies() {
+            const activeTags = document.querySelectorAll('#edit-interests-page .interest-tag.active');
+            const hobbies = Array.from(activeTags).map(tag => tag.textContent.trim());
+
+            if (hobbies.length === 0) {
+                alert('请至少选择一个兴趣爱好');
+                return;
+            }
+
+            if (hobbies.length > 15) {
+                alert('最多只能选择15个兴趣标签');
+                return;
+            }
+
+            const result = await updateHobbies(hobbies);
+
+            if (result.code === 200) {
+                alert('爱好保存成功！');
+                switchPage('profile');
+            } else {
+                alert('保存失败: ' + result.msg);
+            }
+        }
+
+        // ============================================
+        // 头像上传功能
+        // ============================================
+        function selectAvatar() {
+            document.getElementById('avatarInput').click();
+        }
+
+        async function uploadAvatar(input) {
+            if (!input.files || input.files.length === 0) return;
+
+            const file = input.files[0];
+
+            // 验证文件类型
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('只允许上传 jpg, jpeg, png, webp 格式的图片');
+                input.value = '';
+                return;
+            }
+
+            // 验证文件大小 (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片大小不能超过 5MB');
+                input.value = '';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                const response = await fetch(`${API_BASE}/upload_avatar`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    // 更新头像预览
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('avatarImg').src = e.target.result;
+                        document.getElementById('avatarImg').style.display = 'block';
+                        document.getElementById('defaultAvatarIcon').style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+
+                    alert('头像上传成功！');
+                } else {
+                    alert('上传失败: ' + result.msg);
+                }
+            } catch (error) {
+                console.error('上传头像失败:', error);
+                alert('上传失败，请稍后重试');
+            }
+
+            // 清空 input 以便可以重复选择同一文件
+            input.value = '';
+        }
+
+        // 当前登录用户的ID（从loadProfile中获取）
+        let currentUserId = null;
+
+        function updateAvatarDisplay(hasAvatar, userId) {
+            const avatarImg = document.getElementById('avatarImg');
+            const defaultIcon = document.getElementById('defaultAvatarIcon');
+
+            if (hasAvatar && userId) {
+                avatarImg.src = `/get_avatar/${userId}?t=${Date.now()}`;  // 添加时间戳防止缓存
+                avatarImg.style.display = 'block';
+                defaultIcon.style.display = 'none';
+            } else {
+                avatarImg.style.display = 'none';
+                defaultIcon.style.display = 'block';
+            }
+        }
+
+        // ============================================
+        // 用户人数统计
+        // ============================================
+        async function loadUserCount() {
+            try {
+                const response = await fetch(`${API_BASE}/user_count`);
+                const result = await response.json();
+
+                if (result.code === 200 && result.data.count !== undefined) {
+                    const count = result.data.count;
+                    // 格式化数字，添加千位分隔符
+                    const formattedCount = count.toLocaleString('zh-CN');
+                    document.getElementById('userCount').textContent = formattedCount;
+                } else {
+                    // 降级处理：显示默认数字
+                    document.getElementById('userCount').textContent = '';
+                }
+            } catch (error) {
+                console.error('获取用户人数失败:', error);
+                // 降级处理：显示默认数字
+                document.getElementById('userCount').textContent = '';
+            }
+        }
+
+        // ============================================
+        // 页面初始化
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 检查登录状态
+            const isLoggedIn = await checkLogin();
+            if (isLoggedIn) {
+                // 加载首页数据
+                loadProfile();
+                // 加载未读消息数量（新增）
+                loadUnreadCount();
+                // 加载好友列表（新增）
+                loadFriendsList();
+            }
+
+            // 加载用户人数（无需登录）
+            loadUserCount();
+        });
+
+        // 绑定保存按钮事件（用于编辑资料页面）
+        document.querySelector('#edit-profile-page .btn-primary').addEventListener('click', saveProfile);
+
+        // ============================================
+        // 好友系统新增函数
+        // ============================================
+
+        // 获取未读好友申请数量
+        async function loadUnreadCount() {
+            try {
+                const response = await fetch(`${API_BASE}/friend_request/unread_count`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200 && result.data.count > 0) {
+                    const badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        badge.textContent = result.data.count > 99 ? '99+' : result.data.count;
+                        badge.style.display = 'flex';
+                    }
+                } else {
+                    const badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('获取未读数量失败:', error);
+            }
+        }
+
+        // 加载好友列表
+        async function loadFriendsList() {
+            try {
+                const response = await fetch(`${API_BASE}/friends/list`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    renderFriendsList(result.data.friends || []);
+                } else {
+                    console.error('加载好友列表失败:', result.msg);
+                }
+            } catch (error) {
+                console.error('加载好友列表失败:', error);
+            }
+        }
+
+        // 渲染好友列表
+        function renderFriendsList(friends) {
+            const container = document.querySelector('.friends-list');
+            const countLabel = document.querySelector('.friends-count');
+            const statValue = document.querySelector('.stat-value');
+
+            if (!container) return;
+
+            // 更新数量显示
+            if (countLabel) {
+                countLabel.textContent = `共 ${friends.length} 位`;
+            }
+            if (statValue) {
+                statValue.textContent = friends.length;
+            }
+
+            if (friends.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 40px; text-align: center; color: var(--text-light);">
+                        <i class="fas fa-user-friends" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>
+                        <p>还没有好友，快去匹配吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = friends.map(friend => `
+                <div class="friend-card" onclick="viewFriendDetail('${friend.student_id}')">
+                    <div class="friend-avatar">
+                        ${friend.has_avatar && friend.user_id
+                            ? `<img src="/get_avatar/${friend.user_id}" alt="${friend.username}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fas fa-user\\'></i>';">`
+                            : '<i class="fas fa-user"></i>'
+                        }
+                    </div>
+                    <div class="friend-info">
+                        <div class="friend-name">${friend.username}</div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">
+                            <i class="fas fa-graduation-cap"></i> ${friend.grade || '未知年级'}
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: var(--text-light); font-size: 12px;"></i>
+                    <button class="friend-delete-btn" onclick="deleteFriend(event, '${friend.student_id}')" title="删除好友">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 查看好友详情
+        async function viewFriendDetail(studentId) {
+            try {
+                const response = await fetch(`${API_BASE}/friends/detail/${studentId}`, {
+                    credentials: 'include'
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    showFriendDetailModal(result.data);
+                } else if (result.code === 403) {
+                    // 不是好友关系，显示确认弹窗
+                    showNotFriendConfirmDialog(studentId);
+                } else {
+                    alert(result.msg || '获取好友详情失败');
+                }
+            } catch (error) {
+                console.error('获取好友详情失败:', error);
+                alert('获取好友详情失败，请稍后重试');
+            }
+        }
+
+        // 显示"不是好友"确认弹窗
+        function showNotFriendConfirmDialog(studentId) {
+            // 创建遮罩层
+            const overlay = document.createElement('div');
+            overlay.id = 'notFriendOverlay';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                padding: 20px;
+                animation: fadeIn 0.2s ease;
+            `;
+
+            // 创建弹窗
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: var(--card-bg);
+                border-radius: 20px;
+                width: 100%;
+                max-width: 320px;
+                padding: 28px 24px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                animation: slideUp 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            `;
+
+            // 顶部黄色装饰条
+            const topBar = document.createElement('div');
+            topBar.style.cssText = `
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            `;
+
+            // 警告图标
+            const iconContainer = document.createElement('div');
+            iconContainer.style.cssText = `
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 16px;
+                box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            `;
+            iconContainer.innerHTML = `<i class="fas fa-exclamation" style="font-size: 24px; color: white;"></i>`;
+
+            // 标题
+            const title = document.createElement('h3');
+            title.textContent = '已不是好友';
+            title.style.cssText = `
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 8px;
+            `;
+
+            // 提示文字
+            const message = document.createElement('p');
+            message.textContent = '你们已不是好友，需要重新申请添加对方为好友';
+            message.style.cssText = `
+                font-size: 14px;
+                color: var(--text-secondary);
+                line-height: 1.5;
+                margin-bottom: 24px;
+            `;
+
+            // 按钮容器
+            const buttonGroup = document.createElement('div');
+            buttonGroup.style.cssText = `
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            `;
+
+            // 发送好友申请按钮（主按钮）
+            const addBtn = document.createElement('button');
+            addBtn.style.cssText = `
+                width: 100%;
+                padding: 14px 20px;
+                background: var(--primary-gradient);
+                border: none;
+                border-radius: 12px;
+                color: white;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                box-shadow: 0 4px 15px rgba(0, 94, 166, 0.3);
+            `;
+            addBtn.innerHTML = '<i class="fas fa-user-plus" style="margin-right: 6px;"></i>发送好友申请';
+            addBtn.onmouseover = () => {
+                addBtn.style.transform = 'translateY(-1px)';
+                addBtn.style.boxShadow = '0 6px 20px rgba(0, 94, 166, 0.4)';
+            };
+            addBtn.onmouseout = () => {
+                addBtn.style.transform = '';
+                addBtn.style.boxShadow = '0 4px 15px rgba(0, 94, 166, 0.3)';
+            };
+            addBtn.onclick = async () => {
+                addBtn.disabled = true;
+                addBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i>发送中...';
+                await sendFriendRequestFromDialog(studentId, overlay);
+            };
+
+            // 删除按钮（红色文字）
+            const deleteBtn = document.createElement('button');
+            deleteBtn.style.cssText = `
+                width: 100%;
+                padding: 14px 20px;
+                background: transparent;
+                border: 1px solid rgba(229, 62, 62, 0.3);
+                border-radius: 12px;
+                color: #e53e3e;
+                font-size: 15px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            `;
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt" style="margin-right: 6px;"></i>删除';
+            deleteBtn.onmouseover = () => {
+                deleteBtn.style.background = 'rgba(229, 62, 62, 0.05)';
+                deleteBtn.style.borderColor = 'rgba(229, 62, 62, 0.5)';
+            };
+            deleteBtn.onmouseout = () => {
+                deleteBtn.style.background = 'transparent';
+                deleteBtn.style.borderColor = 'rgba(229, 62, 62, 0.3)';
+            };
+            deleteBtn.onclick = () => {
+                deleteFriendCompletely(studentId, overlay);
+            };
+
+            // 取消按钮
+            const cancelBtn = document.createElement('button');
+            cancelBtn.style.cssText = `
+                width: 100%;
+                padding: 14px 20px;
+                background: var(--gray-bg);
+                border: none;
+                border-radius: 12px;
+                color: var(--text-secondary);
+                font-size: 15px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            `;
+            cancelBtn.textContent = '取消';
+            cancelBtn.onmouseover = () => {
+                cancelBtn.style.background = 'var(--gray-border)';
+            };
+            cancelBtn.onmouseout = () => {
+                cancelBtn.style.background = 'var(--gray-bg)';
+            };
+            cancelBtn.onclick = () => {
+                closeNotFriendDialog(overlay);
+            };
+
+            // 组装弹窗
+            buttonGroup.appendChild(addBtn);
+            buttonGroup.appendChild(deleteBtn);
+            buttonGroup.appendChild(cancelBtn);
+            dialog.appendChild(topBar);
+            dialog.appendChild(iconContainer);
+            dialog.appendChild(title);
+            dialog.appendChild(message);
+            dialog.appendChild(buttonGroup);
+            overlay.appendChild(dialog);
+            document.body.appendChild(overlay);
+            document.body.style.overflow = 'hidden';
+
+            // 点击遮罩关闭
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeNotFriendDialog(overlay);
+                }
+            });
+        }
+
+        // 关闭确认弹窗
+        function closeNotFriendDialog(overlay) {
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.2s ease';
+            setTimeout(() => {
+                overlay.remove();
+                document.body.style.overflow = '';
+            }, 200);
+        }
+
+        // 从弹窗发送好友请求
+        async function sendFriendRequestFromDialog(studentId, overlay) {
+            try {
+                const response = await fetch(`${API_BASE}/friend_request/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        to_student_id: studentId
+                    })
+                });
+
+                const result = await response.json();
+
+                // 关闭弹窗
+                closeNotFriendDialog(overlay);
+
+                if (result.code === 200) {
+                    showToast('好友申请已发送，等待对方同意', 'success');
+                } else if (result.code === 409) {
+                    showToast(result.msg, 'warning');
+                } else {
+                    showToast(result.msg || '发送失败', 'error');
+                }
+            } catch (error) {
+                console.error('发送好友请求失败:', error);
+                closeNotFriendDialog(overlay);
+                showToast('发送失败，请检查网络连接', 'error');
+            }
+        }
+
+        // 彻底删除好友（从弹窗点击删除）
+        async function deleteFriendCompletely(studentId, overlay) {
+            try {
+                // 先关闭弹窗
+                closeNotFriendDialog(overlay);
+
+                // 调用删除接口（删除自己的记录）
+                const response = await fetch(`${API_BASE}/friends/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        friend_student_id: studentId
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    // 从DOM中移除该好友卡片
+                    const cards = document.querySelectorAll('.friend-card');
+                    cards.forEach(card => {
+                        const onclickAttr = card.getAttribute('onclick');
+                        if (onclickAttr && onclickAttr.includes(studentId)) {
+                            card.style.transition = 'all 0.3s ease';
+                            card.style.opacity = '0';
+                            card.style.transform = 'translateX(-20px)';
+                            setTimeout(() => {
+                                card.remove();
+                                // 更新好友数量
+                                updateFriendsCount();
+                            }, 300);
+                        }
+                    });
+                    showToast('已删除好友', 'success');
+                } else {
+                    showToast(result.msg || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除好友失败:', error);
+                showToast('删除失败，请稍后重试', 'error');
+            }
+        }
+
+        // 更新好友数量显示
+        function updateFriendsCount() {
+            const remainingCards = document.querySelectorAll('.friend-card');
+            const countLabel = document.querySelector('.friends-count');
+            const statValue = document.querySelector('.stat-value');
+            if (countLabel) {
+                countLabel.textContent = `共 ${remainingCards.length} 位`;
+            }
+            if (statValue) {
+                statValue.textContent = remainingCards.length;
+            }
+        }
+
+        // 显示Toast提示
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
+                error: 'linear-gradient(135deg, #f56565 0%, #e53e3e 100%)',
+                warning: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+                info: 'var(--primary-gradient)'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${bgColors[type]};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 25px;
+                font-size: 14px;
+                font-weight: 500;
+                z-index: 10000;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                animation: slideDown 0.3s ease-out;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            `;
+            toast.innerHTML = `
+                <i class="fas ${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // 显示好友详情弹窗
+        function showFriendDetailModal(friend) {
+            const modal = document.createElement('div');
+            modal.id = 'friendDetailModal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                padding: 20px;
+            `;
+
+            const interestsHtml = friend.hobbies && friend.hobbies.length > 0
+                ? friend.hobbies.map(hobby => `<span class="user-tag">${hobby}</span>`).join('')
+                : '<span style="color: var(--text-light); font-size: 13px;">暂无兴趣爱好</span>';
+
+            const contactHtml = [];
+            if (friend.wechat) contactHtml.push(`<div style="margin-bottom: 8px;"><i class="fab fa-weixin" style="color: #07c160; width: 20px;"></i> 微信: ${friend.wechat}</div>`);
+            if (friend.qq) contactHtml.push(`<div style="margin-bottom: 8px;"><i class="fab fa-qq" style="color: #12b7f5; width: 20px;"></i> QQ: ${friend.qq}</div>`);
+            if (friend.phone) contactHtml.push(`<div><i class="fas fa-phone" style="color: var(--primary-color); width: 20px;"></i> 电话: ${friend.phone}</div>`);
+
+            modal.innerHTML = `
+  <div style="background: var(--card-bg); border-radius: 24px; width: 100%; max-width: 340px; max-height: 80vh; overflow-y: auto; animation: slideUp 0.3s ease-out;">
+    <div style="padding: 30px; text-align: center; position: relative;">
+      <button onclick="closeFriendDetailModal()" style="position: absolute; top: 15px; right: 15px; width: 32px; height: 32px; border: none; background: rgba(0, 94, 166, 0.1); border-radius: 50%; cursor: pointer; color: var(--text-secondary);">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="user-avatar" style="width: 100px; height: 100px; margin: 0 auto 15px;">
+        ${friend.has_avatar && friend.user_id
+          ? `<img src="/get_avatar/${friend.user_id}" alt="${friend.username}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fas fa-user\\' style=\\'font-size: 40px;\\'></i>';">`
+          : '<i class="fas fa-user" style="font-size: 40px;"></i>'
+        }
+      </div>
+
+      <h3 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        ${friend.gender === '男'
+          ? '<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:#E6F0FF; border-radius:12px; color:#007AFF; font-size:14px;">♂</span>'
+          : friend.gender === '女'
+            ? '<span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:#FFF0F5; border-radius:12px; color:#FF2D55; font-size:14px;">♀</span>'
+            : ''}
+        ${friend.username}
+      </h3>
+
+      <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">
+        <i class="fas fa-graduation-cap"></i> ${friend.grade || '未知年级'} · ${friend.college || '未知学院'}
+      </div>
+
+      <div class="common-interests-section" style="text-align: left; margin-bottom: 20px;">
+        <div class="common-interests-title">
+          <i class="fas fa-heart"></i> 兴趣爱好
+        </div>
+        <div class="user-tags" style="justify-content: flex-start;">
+          ${interestsHtml}
+        </div>
+      </div>
+
+      <div style="background: var(--primary-gradient-light); border-radius: 12px; padding: 16px; text-align: left; font-size: 14px; color: var(--text-primary);">
+        <div style="font-weight: 600; margin-bottom: 12px; color: var(--primary-color);">
+          <i class="fas fa-address-card"></i> 联系方式
+        </div>
+        ${contactHtml.length > 0 ? contactHtml.join('') : '<span style="color: var(--text-light);">对方未填写联系方式</span>'}
+      </div>
+
+      <div style="margin-top: 15px; font-size: 12px; color: var(--text-light);">
+        成为好友时间: ${friend.friend_since || '未知'}
+      </div>
+    </div>
+  </div>`;
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeFriendDetailModal();
+                }
+            });
+
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭好友详情弹窗
+        function closeFriendDetailModal() {
+            const modal = document.getElementById('friendDetailModal');
+            if (modal) {
+                modal.remove();
+                document.body.style.overflow = '';
+            }
+        }
+
+        // ============================================
+        // 删除好友功能
+        // ============================================
+
+        // 删除好友
+        async function deleteFriend(event, friendStudentId) {
+            // 阻止事件冒泡，防止触发卡片点击
+            event.stopPropagation();
+
+            try {
+                const response = await fetch(`${API_BASE}/friends/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        friend_student_id: friendStudentId
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    // 删除成功，从DOM中移除该好友卡片
+                    const card = event.target.closest('.friend-card');
+                    if (card) {
+                        card.style.transition = 'all 0.3s ease';
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateX(-20px)';
+                        setTimeout(() => {
+                            card.remove();
+                            // 更新好友数量显示
+                            const remainingCards = document.querySelectorAll('.friend-card');
+                            const countLabel = document.querySelector('.friends-count');
+                            const statValue = document.querySelector('.stat-value');
+                            if (countLabel) {
+                                countLabel.textContent = `共 ${remainingCards.length} 位`;
+                            }
+                            if (statValue) {
+                                statValue.textContent = remainingCards.length;
+                            }
+                        }, 300);
+                    }
+                } else {
+                    alert(result.msg || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除好友失败:', error);
+                alert('删除失败，请稍后重试');
+            }
+        }
+        // 退出登录（带确认提示）
+        function userLogout() {
+              if (confirm("确定要退出登录吗？")) {
+                fetch("/api/logout", {
+                  method: "POST",
+                  credentials: "include" // 带Cookie
+                })
+                .then(res => res.json())
+                .then(data => {
+                  if (data.code === 200) {
+                    alert("已成功退出登录");
+                    window.location.href = "/login";
+                  } else {
+                    alert(data.msg || "登出失败");
+                  }
+                })
+                .catch(err => {
+                  console.error(err);
+                  alert("网络异常，登出失败");
+                });
+              }
+            }
+    </script>
+</body>
+</html>
